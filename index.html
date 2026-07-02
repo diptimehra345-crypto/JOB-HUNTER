@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Hunter</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1220;
+  --surface: #111a2d;
+  --surface-2: #0f172a;
+  --card: #16213a;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #14b8a6;
+  --accent-2: #06b6d4;
+  --danger: #ef4444;
+  --ok: #22c55e;
+  --border: #243148;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body {
+  font-family: Inter, system-ui, sans-serif;
+  background: radial-gradient(circle at top, #111f3b 0%, var(--bg) 45%);
+  color: var(--text);
+}
+
+a { color: inherit; text-decoration: none; }
+button, input { font-family: inherit; }
+
+nav {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(11,18,32,0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 28px;
+}
+
+.logo {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 28px;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+
+.nav-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nav-link {
+  color: var(--muted);
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+.nav-link:hover { color: var(--text); background: #12213a; }
+
+.user-pill {
+  color: #cbd5e1;
+  background: #12213a;
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  border-radius: 999px;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+
+.btn {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 9px 14px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.btn-primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #032524; font-weight: 700; }
+.btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
+.btn-dark { background: #020617; color: #fff; border-color: #1e293b; }
+.btn-danger { border-color: #7f1d1d; color: #fecaca; background: #1f1116; }
+
+.container { max-width: 1150px; margin: 0 auto; padding: 28px; }
+
+.hero {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 22px;
+}
+
+.panel {
+  background: linear-gradient(180deg, rgba(22,33,58,0.95), rgba(15,23,42,0.95));
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+}
+
+.hero h1 {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(36px, 6vw, 58px);
+  line-height: 1.06;
+}
+.hero h1 .accent { color: var(--accent); }
+
+.hero p {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.hero-actions { margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+.section {
+  margin-top: 22px;
+}
+
+.section h2 {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+.section p {
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #134e4a;
+  background: #092626;
+  color: #5eead4;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.contacts-wrap { display: grid; gap: 12px; margin-top: 12px; }
+.contact-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+}
+.contact-card p { color: var(--muted); margin: 4px 0 10px 0; font-size: 14px; }
+.contact-card button {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 10px;
+  background: #166534;
+  color: #f0fdf4;
+  cursor: pointer;
+}
+.contact-card button:disabled { opacity: 0.65; cursor: default; }
+
+/* Dashboard */
+#dashboard {
+  display: none;
+  margin-top: 20px;
+}
+#dashboard.active { display: block; }
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 18px;
+}
+
+.input-card label {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 7px;
+  font-size: 13px;
+}
+
+.input-card input[type="text"],
+.input-card input[type="file"],
+.modal input {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: #0f172a;
+  color: var(--text);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 13px;
+}
+
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+.result-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.result-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pill {
+  background: #0f2438;
+  border: 1px solid #1f3c59;
+  color: #bae6fd;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.job-card {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+.job-card .match {
+  float: right;
+  font-size: 12px;
+  background: #063b35;
+  color: #5eead4;
+  border: 1px solid #115e59;
+  border-radius: 999px;
+  padding: 4px 8px;
+}
+.job-card p { color: var(--muted); margin-top: 6px; }
+
+.skill { margin-top: 10px; }
+.bar {
+  margin-top: 6px;
+  height: 10px;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 999px;
+}
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0891b2, #14b8a6);
+}
+
+.hidden { display: none !important; }
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(2, 6, 23, 0.7);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  width: 100%;
+  max-width: 390px;
+  background: #0f172a;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+}
+.modal h3 { margin-bottom: 14px; font-family: "Space Grotesk", sans-serif; }
+.modal-actions { display: flex; gap: 8px; }
+.modal-actions button { flex: 1; }
+.modal-close {
+  float: right;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 22px;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  bottom: 20px;
+  background: #0f172a;
+  color: #fff;
+  border: 1px solid #1e293b;
+  border-radius: 999px;
+  padding: 11px 18px;
+  opacity: 0;
+  transition: all 0.35s;
+  z-index: 60;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.err { background: #2b1117; border-color: #7f1d1d; color: #fecaca; }
+
+@media (max-width: 980px) {
+  .hero { grid-template-columns: 1fr; }
+  .dashboard-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" id="logo-home">JOB HUNTER</div>
+  <div class="nav-links" id="landing-nav">
+    <a class="nav-link" href="#features">Features</a>
+    <a class="nav-link" href="#ai-agent">AI Agent</a>
+    <a class="nav-link" href="#companies">Companies</a>
+    <span id="user-pill" class="user-pill hidden"></span>
+    <button class="btn btn-ghost" id="btn-login" type="button">Login</button>
+    <button class="btn btn-dark" id="btn-signup" type="button">Sign Up</button>
+    <button class="btn btn-danger hidden" id="btn-logout" type="button">Logout</button>
+  </div>
+</nav>
+
+<div class="container" id="landing">
+  <section class="hero">
+    <div class="panel">
+      <span class="badge">AI Job Matching</span>
+      <h1>Do Job Hunting <span class="accent">With AI</span></h1>
+      <p>Login to unlock your private dashboard where you can add your skills, upload your resume, and get role + company recommendations instantly.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="btn-start">Try For Free</button>
+        <button class="btn btn-ghost" id="btn-go-login">I already have an account</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Network Contacts</h3>
+      <p id="contacts-count-label" class="muted small" style="margin-top:6px;">Loading contacts...</p>
+      <div id="contacts-mount" class="contacts-wrap"></div>
+    </div>
+  </section>
+
+  <section class="section panel" id="features">
+    <h2>Features</h2>
+    <p>Get resume-aware role matching, company suggestions, skill gaps, and quick referral requests in one workflow.</p>
+  </section>
+
+  <section class="section panel" id="ai-agent">
+    <h2>AI Agent</h2>
+    <p>The recommendation engine combines your explicit skills plus resume text signals to infer stronger role-company matches.</p>
+  </section>
+
+  <section class="section panel" id="companies">
+    <h2>Top Hiring Companies</h2>
+    <div id="company-preview" class="result-list"></div>
+  </section>
+</div>
+
+<div class="container" id="dashboard">
+  <section class="panel">
+    <h2 style="font-family:'Space Grotesk',sans-serif;">Candidate Dashboard</h2>
+    <p class="muted">Upload your resume and list your skills. We will recommend jobs and companies that match your profile.</p>
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="panel input-card">
+      <h3 style="font-family:'Space Grotesk',sans-serif;margin-bottom:14px;">Profile Input</h3>
+      <label for="dash-skills">Skills (comma separated)</label>
+      <input id="dash-skills" type="text" placeholder="Java, Spring, SQL, Docker">
+
+      <label for="dash-resume">Upload Resume (txt/pdf/docx supported, text extraction is basic)</label>
+      <input id="dash-resume" type="file" accept=".txt,.pdf,.doc,.docx,.rtf">
+      <p class="small muted" id="resume-picked">No file selected</p>
+
+      <button class="btn btn-primary" id="btn-run-reco" type="button">Get Recommendations</button>
+      <button class="btn btn-ghost" id="btn-back-landing" type="button" style="margin-left:8px;">Back to Home</button>
+    </section>
+
+    <section class="result-grid">
+      <div class="panel">
+        <h3 style="font-family:'Space Grotesk',sans-serif;">Recommended Jobs</h3>
+        <div id="dash-jobs" style="display:grid;gap:10px;margin-top:10px;"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="font-family:'Space Grotesk',sans-serif;">Matching Companies</h3>
+        <div id="dash-companies" class="result-list" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="font-family:'Space Grotesk',sans-serif;">Skill Gap Analysis</h3>
+        <div id="dash-gaps" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="font-family:'Space Grotesk',sans-serif;">My Applications</h3>
+        <div id="dash-apps" style="margin-top:8px;"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-login" aria-hidden="true">
+  <div class="modal">
+    <button class="modal-close" data-close="modal-login" type="button">&times;</button>
+    <h3>Login</h3>
+    <form id="form-login">
+      <label>Email</label>
+      <input id="login-email" type="email" required>
+      <label>Password</label>
+      <input id="login-password" type="password" required>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close="modal-login">Cancel</button>
+        <button class="btn btn-primary" type="submit">Login</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-signup" aria-hidden="true">
+  <div class="modal">
+    <button class="modal-close" data-close="modal-signup" type="button">&times;</button>
+    <h3>Sign Up</h3>
+    <form id="form-signup">
+      <label>Name</label>
+      <input id="signup-name" type="text">
+      <label>Email</label>
+      <input id="signup-email" type="email" required>
+      <label>Password</label>
+      <input id="signup-password" type="password" minlength="6" required>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close="modal-signup">Cancel</button>
+        <button class="btn btn-primary" type="submit">Create</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const TOKEN_KEY = 'jh_token';
+
+function toast(msg, isErr = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.toggle('err', isErr);
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function token() { return localStorage.getItem(TOKEN_KEY); }
+
+function authHeaders(extra = {}) {
+  const h = { ...extra };
+  const tk = token();
+  if (tk) h.Authorization = 'Bearer ' + tk;
+  return h;
+}
+
+async function ensureSession() {
+  const tk = token();
+  if (tk) {
+    const ok = await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + tk } }).then(r => r.ok).catch(() => false);
+    if (ok) return tk;
+  }
+  const r = await fetch('/api/auth/anonymous', { method: 'POST' });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.token) throw new Error(d.error || 'Session failed');
+  localStorage.setItem(TOKEN_KEY, d.token);
+  return d.token;
+}
+
+function setView(loggedIn) {
+  document.getElementById('landing').style.display = loggedIn ? 'none' : 'block';
+  document.getElementById('dashboard').classList.toggle('active', loggedIn);
+}
+
+function openModal(id) {
+  const m = document.getElementById(id);
+  m.classList.add('open');
+  m.setAttribute('aria-hidden', 'false');
+}
+function closeModal(id) {
+  const m = document.getElementById(id);
+  m.classList.remove('open');
+  m.setAttribute('aria-hidden', 'true');
+}
+
+document.querySelectorAll('[data-close]').forEach(el => {
+  el.addEventListener('click', () => closeModal(el.getAttribute('data-close')));
+});
+
+document.querySelectorAll('.modal-overlay').forEach(ov => {
+  ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
+});
+
+async function refreshUserBadge() {
+  const pill = document.getElementById('user-pill');
+  const login = document.getElementById('btn-login');
+  const signup = document.getElementById('btn-signup');
+  const logout = document.getElementById('btn-logout');
+
+  try {
+    await ensureSession();
+    const r = await fetch('/api/auth/me', { headers: authHeaders() });
+    const d = await r.json();
+    if (!r.ok) throw new Error();
+    if (d.guest) {
+      setView(false);
+      pill.classList.add('hidden');
+      login.classList.remove('hidden');
+      signup.classList.remove('hidden');
+      logout.classList.add('hidden');
+      return;
+    }
+    setView(true);
+    pill.textContent = (d.name || d.email || 'User') + (d.trialActive ? ' • Trial active' : '');
+    pill.classList.remove('hidden');
+    login.classList.add('hidden');
+    signup.classList.add('hidden');
+    logout.classList.remove('hidden');
+    loadApplications();
+  } catch {
+    setView(false);
+  }
+}
+
+async function loadApplications() {
+  const mount = document.getElementById('dash-apps');
+  try {
+    const r = await fetch('/api/ats/applications', { headers: authHeaders() });
+    const d = await r.json();
+    if (!r.ok) return;
+    mount.innerHTML = '';
+    if (d.applications.length === 0) {
+      mount.innerHTML = '<p class="muted small">No applications yet.</p>';
+      return;
+    }
+    d.applications.forEach(a => {
+      const item = document.createElement('div');
+      item.style.padding = '8px';
+      item.style.borderBottom = '1px solid var(--border)';
+      item.innerHTML = `<strong>${a.jobTitle}</strong> <span class="badge" style="float:right">${a.status}</span><br><small class="muted">Applied: ${new Date(a.appliedAt).toLocaleDateString()}</small>`;
+      mount.appendChild(item);
+    });
+  } catch (e) {
+    mount.innerHTML = '<p class="muted small">Error loading applications.</p>';
+  }
+}
+
+async function applyJob(jobTitle) {
+  try {
+    const r = await fetch('/api/ats/apply', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ jobTitle })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Apply failed');
+    toast('Application submitted for ' + jobTitle);
+    loadApplications();
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function loadContacts() {
+  const mount = document.getElementById('contacts-mount');
+  const label = document.getElementById('contacts-count-label');
+  try {
+    await ensureSession();
+    const r = await fetch('/api/contacts', { headers: authHeaders() });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Cannot load contacts');
+    label.textContent = 'Found ' + d.count + ' contacts for you';
+    mount.innerHTML = '';
+    d.contacts.forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'contact-card';
+      const name = document.createElement('h4');
+      name.textContent = c.name;
+      const p = document.createElement('p');
+      p.textContent = c.subtitle;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = c.connected ? 'Requested' : 'Connect';
+      b.disabled = !!c.connected;
+      b.addEventListener('click', async () => {
+        const rr = await fetch('/api/contacts/connect', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ contactId: c.id })
+        });
+        const dd = await rr.json().catch(() => ({}));
+        if (!rr.ok) return toast(dd.error || 'Connect failed', true);
+        b.textContent = 'Requested';
+        b.disabled = true;
+        toast(dd.message || 'Request sent');
+      });
+      card.append(name, p, b);
+      mount.appendChild(card);
+    });
+  } catch {
+    label.textContent = 'Contacts unavailable';
+    mount.innerHTML = '<p class="muted small">Start backend and reload.</p>';
+  }
+}
+
+function renderCompaniesPreview() {
+  const preview = document.getElementById('company-preview');
+  ['Google', 'Microsoft', 'Amazon', 'Atlassian', 'Stripe', 'NVIDIA'].forEach(c => {
+    const s = document.createElement('span');
+    s.className = 'pill';
+    s.textContent = c;
+    preview.appendChild(s);
+  });
+}
+
+function renderReco(data) {
+  const jobs = document.getElementById('dash-jobs');
+  const comps = document.getElementById('dash-companies');
+  const gaps = document.getElementById('dash-gaps');
+  jobs.innerHTML = '';
+  comps.innerHTML = '';
+  gaps.innerHTML = '';
+
+  (data.jobs || []).forEach((job, i) => {
+    const card = document.createElement('div');
+    card.className = 'job-card';
+    card.innerHTML = '<span class="match">' + (90 - i * 4) + '%</span><h4>' + job + '</h4><p>Matched from your profile</p>';
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-primary';
+    btn.style.marginTop = '10px';
+    btn.style.padding = '5px 10px';
+    btn.style.fontSize = '12px';
+    btn.textContent = 'Apply Now';
+    btn.onclick = () => applyJob(job);
+    card.appendChild(btn);
+    jobs.appendChild(card);
+  });
+
+  (data.companies || []).forEach(c => {
+    const p = document.createElement('span');
+    p.className = 'pill';
+    p.textContent = c;
+    comps.appendChild(p);
+  });
+
+  (data.gaps || []).forEach(g => {
+    const wrap = document.createElement('div');
+    wrap.className = 'skill';
+    const name = document.createElement('div');
+    name.textContent = g.name;
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    const fill = document.createElement('div');
+    fill.className = 'fill';
+    fill.style.width = (typeof g.val === 'number' ? g.val : 0) + '%';
+    bar.appendChild(fill);
+    wrap.append(name, bar);
+    gaps.appendChild(wrap);
+  });
+}
+
+async function runRecommendation() {
+  const skills = document.getElementById('dash-skills').value.trim();
+  const file = document.getElementById('dash-resume').files[0];
+
+  if (!skills && !file) {
+    toast('Enter skills or upload resume first', true);
+    return;
+  }
+
+  try {
+    await ensureSession();
+    const fd = new FormData();
+    fd.append('skills', skills);
+    if (file) fd.append('resume', file, file.name);
+
+    const r = await fetch('/api/recommend', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: fd
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Recommendation failed');
+    renderReco(d);
+    toast('Recommendations ready');
+  } catch (e) {
+    toast(e.message || 'Recommendation failed', true);
+  }
+}
+
+async function doLogin(email, password) {
+  const r = await fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Login failed');
+  localStorage.setItem(TOKEN_KEY, d.token);
+}
+
+async function doSignup(name, email, password) {
+  const r = await fetch('/api/auth/signup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email, password })
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Signup failed');
+  localStorage.setItem(TOKEN_KEY, d.token);
+}
+
+document.getElementById('btn-login').addEventListener('click', () => openModal('modal-login'));
+document.getElementById('btn-signup').addEventListener('click', () => openModal('modal-signup'));
+document.getElementById('btn-start').addEventListener('click', () => openModal('modal-signup'));
+document.getElementById('btn-go-login').addEventListener('click', () => openModal('modal-login'));
+document.getElementById('logo-home').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+document.getElementById('btn-back-landing').addEventListener('click', () => setView(false));
+document.getElementById('btn-run-reco').addEventListener('click', runRecommendation);
+
+document.getElementById('dash-resume').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  document.getElementById('resume-picked').textContent = f ? ('Selected: ' + f.name) : 'No file selected';
+});
+
+document.getElementById('form-login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  try {
+    await doLogin(email, password);
+    closeModal('modal-login');
+    toast('Logged in successfully');
+    await refreshUserBadge();
+    await loadContacts();
+  } catch (err) {
+    toast(err.message, true);
+  }
+});
+
+document.getElementById('form-signup').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  try {
+    await doSignup(name, email, password);
+    closeModal('modal-signup');
+    toast('Account created. Welcome!');
+    await refreshUserBadge();
+    await loadContacts();
+  } catch (err) {
+    toast(err.message, true);
+  }
+});
+
+document.getElementById('btn-logout').addEventListener('click', async () => {
+  const tk = token();
+  if (tk) {
+    await fetch('/api/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + tk } }).catch(() => {});
+  }
+  localStorage.removeItem(TOKEN_KEY);
+  toast('Logged out');
+  await ensureSession().catch(() => {});
+  await refreshUserBadge();
+});
+
+document.addEventListener('DOMContentLoaded', async () => {
+  renderCompaniesPreview();
+  try {
+    await ensureSession();
+    await Promise.all([refreshUserBadge(), loadContacts()]);
+  } catch {
+    toast('Backend not running. Start server and reload.', true);
+  }
+});
+</script>
+</body>
+</html>
